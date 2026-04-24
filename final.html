@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HỌC VÀ CHƠI TỤC NGỮ - Cô Lan Tiêu</title>
+    <style>
+        /* ================= CƠ BẢN & DÙNG CHUNG ================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            transition: background 0.8s ease;
+        }
+
+        .bg-image {
+            background-image: url('image_0.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .view-screen { display: none; flex-direction: column; align-items: center; min-height: 100vh; width: 100%; position: relative; }
+        .view-screen.active { display: flex; }
+
+        .btn-home-back {
+            position: absolute; top: 20px; left: 20px; padding: 12px 25px; font-size: 18px; font-weight: bold;
+            color: #333; background-color: rgba(255, 255, 255, 0.9); border: 2px solid #ddd; border-radius: 30px;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: all 0.3s ease; z-index: 1000;
+        }
+        .btn-home-back:hover { background-color: #ff4757; color: white; transform: scale(1.05); border-color: #ff4757; }
+
+        /* ================= 1. TRANG CHỦ ================= */
+        #home-screen { justify-content: center; }
+        .home-box {
+            background: rgba(255, 255, 255, 0.95); padding: 80px 60px; border-radius: 50px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 8px solid rgba(255, 154, 158, 0.6); width: 850px; max-width: 95vw;
+        }
+        .home-box h1 { color: #ff4757; font-size: 65px; line-height: 1.3; margin-top: 0; margin-bottom: 50px; text-shadow: 3px 3px 6px rgba(0,0,0,0.15); }
+        .home-btn-group { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+        .home-btn {
+            padding: 30px 40px; font-size: 32px; font-weight: bold; color: white; border: none; border-radius: 40px;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.2); transition: all 0.3s ease;
+            display: flex; flex-direction: column; align-items: center; gap: 15px; width: 320px;
+        }
+        .home-btn-learn { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .home-btn-game { background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%); }
+        .home-btn:hover { transform: translateY(-8px) scale(1.05); box-shadow: 0 15px 25px rgba(0,0,0,0.3); }
+
+        /* ================= 2. MÀN HÌNH HỌC THẺ ================= */
+        #learn-screen { padding-top: 10vh; padding-bottom: 20px; }
+        .card-counter {
+            font-size: 22px; font-weight: bold; color: #fff; background-color: rgba(0, 0, 0, 0.65);
+            padding: 10px 30px; border-radius: 25px; margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); backdrop-filter: blur(8px); border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .card-container { width: 850px; height: 600px; max-width: 95vw; perspective: 1500px; cursor: pointer; border-radius: 40px; position: relative; margin-bottom: 30px; }
+        .card-inner { width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; position: relative; }
+        .card-container.is-flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            width: 100%; height: 100%; position: absolute; backface-visibility: hidden; border-radius: 40px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px 40px; box-sizing: border-box; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        .card-front { background: linear-gradient(135deg, rgba(255, 217, 61, 0.8), rgba(255, 154, 158, 0.8)); color: #333; border: 5px solid rgba(255, 154, 158, 0.5); }
+        .idiom-title { font-size: 55px; font-weight: bold; color: #fff; text-shadow: 3px 3px 6px rgba(0,0,0,0.3); line-height: 1.4; }
+        .click-hint { position: absolute; bottom: 20px; font-size: 20px; color: white; background-color: rgba(0,0,0,0.25); padding: 8px 20px; border-radius: 25px; }
+        .card-back { background: rgba(255, 255, 255, 0.95); color: #333; transform: rotateY(180deg); border: 8px solid rgba(255, 154, 158, 0.5); overflow-y: auto; justify-content: flex-start; }
+        
+        .card-back::-webkit-scrollbar { width: 8px; }
+        .card-back::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 10px; }
+        .card-back::-webkit-scrollbar-thumb { background: rgba(255, 154, 158, 0.8); border-radius: 10px; }
+        
+        .image-emoji { font-size: 90px; margin-bottom: 15px; margin-top: 10px; }
+        .meaning-box { text-align: left; width: 100%; background-color: rgba(249, 249, 249, 0.8); padding: 15px 20px; border-radius: 15px; margin-bottom: 15px; font-size: 24px; line-height: 1.5; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        .meaning-box strong { color: #ff6b6b; font-size: 26px; }
+        
+        .learn-controls { display: flex; gap: 40px; margin-bottom: 40px; }
+        .learn-controls button {
+            padding: 18px 40px; font-size: 24px; font-weight: bold; color: white; background-color: #4facfe; border: none; border-radius: 35px; cursor: pointer; box-shadow: 0 8px 15px rgba(0,0,0,0.2); transition: all 0.3s ease;
+        }
+        .learn-controls button:hover { background-color: #00f2fe; transform: translateY(-5px) scale(1.05); }
+
+        .notes-container { display: flex; gap: 20px; margin-bottom: 30px; width: 80%; max-width: 800px; }
+        .note-box { flex: 1; background-color: rgba(255, 179, 143, 0.8); color: #333; padding: 20px; border-radius: 20px; display: flex; align-items: center; font-size: 18px; text-align: left; }
+        .note-icon { font-size: 30px; margin-right: 15px; }
+        
+        .contact-container { display: flex; justify-content: center; gap: 20px; color: #333; font-size: 18px; width: 100%; padding: 20px; background-color: rgba(255, 255, 255, 0.5); border-top: 1px solid rgba(0,0,0,0.1); }
+        .contact-icon { display: flex; align-items: center; }
+
+        /* ================= 3. MÀN HÌNH CHƠI GAME ================= */
+        #game-screen { justify-content: center; }
+        .game-container {
+            background: rgba(255, 255, 255, 0.95); width: 950px; max-width: 95vw;
+            border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            padding: 40px 30px; text-align: center; position: relative;
+        }
+        .game-container h1 { color: #ff4757; font-size: 45px; margin-top: 0; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        
+        .stats-container { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+        .game-counter, .score-board { font-size: 22px; font-weight: bold; padding: 10px 30px; border-radius: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 0; }
+        .game-counter { color: #fff; background-color: rgba(0, 0, 0, 0.65); border: 2px solid rgba(255, 255, 255, 0.2); }
+        .score-board { color: #2ed573; background: #f1f2f6; border: 2px solid #e1e2e6;}
+
+        .hint-emoji { font-size: 80px; margin-bottom: 20px; animation: bounce 2s infinite; }
+
+        /* Câu hỏi chứa ô trống trực tiếp */
+        .question-box {
+            font-size: 45px; font-weight: bold; color: #2f3542; line-height: 1.6;
+            margin-bottom: 30px; padding: 30px 20px; background: #fdfbfb;
+            border: 4px dashed #7bed9f; border-radius: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px;
+        }
+        
+        /* CSS cho ô nhập chữ ngay giữa câu */
+        .inline-input {
+            font-size: 40px; font-weight: bold; color: #1e90ff; text-align: center;
+            border: none; border-bottom: 4px solid #70a1ff; background: transparent;
+            margin: 0 10px; padding: 0 5px; outline: none; transition: all 0.3s ease;
+            text-transform: lowercase;
+        }
+        .inline-input:focus { border-bottom-color: #ff4757; background: rgba(255, 71, 87, 0.1); border-radius: 10px 10px 0 0; }
+        .inline-input.correct { border-bottom-color: #2ed573; color: #2ed573; pointer-events: none; }
+        .inline-input.error { border-bottom-color: #ff4757; color: #ff4757; animation: shake 0.4s ease; }
+        .inline-input.revealed { border-bottom-color: #1e90ff; color: #1e90ff; pointer-events: none; }
+
+        .action-area { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .action-area button {
+            padding: 15px 35px; font-size: 24px; font-weight: bold; color: white;
+            border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 8px 15px rgba(0,0,0,0.2); transition: all 0.2s ease;
+        }
+        .btn-check { background-color: #ff4757; }
+        .btn-check:hover { background-color: #ff6b81; transform: translateY(-5px); }
+        .btn-next { background-color: #1e90ff; display: none; }
+        .btn-next:hover { background-color: #70a1ff; transform: translateY(-5px); }
+
+        .message { font-size: 26px; font-weight: bold; margin-top: 20px; min-height: 40px; }
+        .msg-success { color: #2ed573; animation: popIn 0.5s ease; }
+        .msg-error { color: #ff4757; animation: shake 0.4s ease; }
+        .msg-info { color: #1e90ff; animation: popIn 0.5s ease; }
+
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+
+        .confetti { position: absolute; width: 15px; height: 15px; background-color: #f00; animation: fall 1.5s ease-out forwards; z-index: 100; opacity: 0; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(300px) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body class="bg-image" id="mainBody">
+
+    <div id="home-screen" class="view-screen active">
+        <div class="home-box">
+            <h1>LỚP HỌC CÔ LAN TIÊU<br>Tục Ngữ, Thành Ngữ</h1>
+            <div class="home-btn-group">
+                <button class="home-btn home-btn-learn" onclick="startLearn()">
+                    <span style="font-size: 80px;">📚</span> HỌC THẺ
+                </button>
+                <button class="home-btn home-btn-game" onclick="startGame()">
+                    <span style="font-size: 80px;">🎮</span> CHƠI GAME
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="learn-screen" class="view-screen">
+        <button class="btn-home-back" onclick="goHome()">🏠 Trang chủ</button>
+        <div class="card-counter" id="cardCounter"></div>
+
+        <div class="card-container" id="flashcard" onclick="flipCard()">
+            <div class="card-inner" id="cardInner">
+                <div class="card-front">
+                    <div class="idiom-title" id="frontText">CÔ LAN TIÊU<br>TỤC NGỮ, THÀNH NGỮ VIỆT NAM</div>
+                    <div class="click-hint">👉 Chạm vào để lật thẻ</div>
+                </div>
+                <div class="card-back">
+                    <div class="image-emoji" id="backImage">👨‍🏫✨</div>
+                    <div class="meaning-box"><strong id="label1">📍 Lời chào: </strong> <span id="literalText">Chào mừng các con đến với lớp học của Cô Lan Tiêu!</span></div>
+                    <div class="meaning-box"><strong id="label2">✨ Khẩu hiệu: </strong> <span id="figurativeText">CÔ LAN TIÊU- HỌC LÀ SIÊU</span></div>
+                    <div class="meaning-box"><strong id="label3">💡 Hướng dẫn: </strong> <span id="explainText">Bấm nút "Bài tiếp ➡️" bên dưới để bắt đầu học nhé!</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="learn-controls">
+            <button onclick="prevCard()">⬅️ Bài trước</button>
+            <button onclick="nextCard()">Bài tiếp ➡️</button>
+        </div>
+
+        <div class="notes-container">
+            <div class="note-box yes"><div class="note-icon">✅</div><div>CHỈ DÙNG cho mục đích học tập của các con ba mẹ nhé!</div></div>
+            <div class="note-box no"><div class="note-icon">❌</div><div>KHÔNG sử dụng tài liệu cho mục đích thương mại hoặc chia sẻ hội nhóm</div></div>
+        </div>
+    
+
+    <div id="game-screen" class="view-screen">
+        <button class="btn-home-back" onclick="goHome()">🏠 Trang chủ</button>
+        
+        <div class="game-container">
+            <h1>🎮 Thử Tài Tục Ngữ</h1>
+            
+            <div class="stats-container">
+                <div class="game-counter" id="gameCounter">Câu: 1 / 50</div>
+                <div class="score-board">⭐ Điểm: <span id="scoreDisplay">0</span></div>
+            </div>
+
+            <div class="hint-emoji" id="emojiDisplay">🤔</div>
+            
+            <div class="question-box" id="questionBox"></div>
+
+            <div class="action-area">
+                <button class="btn-check" id="checkBtn" onclick="checkAnswer()">Kiểm tra 🔍</button>
+                <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Câu tiếp ➡️</button>
+            </div>
+
+            <div class="message" id="messageBox"></div>
+        </div>
+    </div>
+
+    <script>
+        // ================= DỮ LIỆU HỌC THẺ CHUẨN (ĐÃ KHÔI PHỤC ĐẦY ĐỦ) =================
+        const idiomsData = [
+            { idiom: "THẺ\nTỤC NGỮ - THÀNH NGỮ", image: "👨‍🏫✨", literal: "Chào mừng các con đến với lớp học của Cô Lan Tiêu!", figurative: "Học vui, dễ hiểu, nhớ lâu, học là siêu!", explain: "Bấm nút 'Bài tiếp ➡️' bên dưới để bắt đầu học nhé!" },
+            { idiom: "Ăn quả nhớ kẻ trồng cây", image: "🌳🍎", literal: "Khi ăn một trái cây ngon, phải nhớ ơn người đã trồng và chăm sóc cây.", figurative: "Khi được hưởng hạnh phúc, phải nhớ ơn người đã tạo ra nó.", explain: "Dạy bé luôn biết ơn ông bà, cha mẹ và những người giúp đỡ mình." },
+            { idiom: "Lá lành đùm lá rách", image: "🍃🤝", literal: "Lấy chiếc lá còn nguyên vẹn để bọc lấy chiếc lá bị rách.", figurative: "Người có điều kiện tốt nên giúp đỡ, đùm bọc những người khó khăn hơn.", explain: "Dạy bé lòng nhân ái và biết chia sẻ đồ chơi, đồ dùng với bạn bè." },
+            { idiom: "Có công mài sắt, có ngày nên kim", image: "🪡💪", literal: "Mài một thanh sắt thô sơ lâu ngày cũng sẽ thành chiếc kim nhỏ sắc bén.", figurative: "Nếu kiên trì và chăm chỉ, việc khó đến đâu cũng sẽ thành công.", explain: "Khuyên bé không nên bỏ cuộc khi gặp bài tập khó." },
+            { idiom: "Uống nước nhớ nguồn", image: "🥛💧", literal: "Khi uống dòng nước mát, phải nhớ về nơi dòng nước bắt đầu chảy ra.", figurative: "Phải luôn nhớ về cội nguồn, tổ tiên và những người đi trước.", explain: "Nhắc bé nhớ về quê hương và những truyền thống tốt đẹp của gia đình." },
+            { idiom: "Học đi đôi với hành", image: "📚🛠️", literal: "Học kiến thức trong sách phải đi kèm với việc bắt tay vào làm thực tế.", figurative: "Kiến thức chỉ có giá trị khi chúng ta biết áp dụng vào cuộc sống.", explain: "Khuyến khích bé thực hành ngay những điều cô giáo vừa dạy ở lớp." },
+            { idiom: "Kiến tha lâu đầy tổ", image: "🐜🏠", literal: "Mỗi ngày con kiến chỉ tha một chút mồi nhỏ, nhưng lâu dần tổ sẽ đầy thức ăn.", figurative: "Tích lũy từng chút một, kiên trì làm việc nhỏ sẽ đạt được kết quả lớn.", explain: "Dạy bé thói quen tiết kiệm tiền heo đất hoặc mỗi ngày học 1 từ mới." },
+            { idiom: "Chị ngã em nâng", image: "👭🤝", literal: "Khi người chị bị ngã, người em nhanh chóng chạy lại đỡ chị dậy.", figurative: "Anh chị em trong gia đình phải biết yêu thương và giúp đỡ lẫn nhau.", explain: "Giúp bé hiểu về tình cảm gắn bó giữa các thành viên trong nhà." },
+            { idiom: "Một chữ cũng là thầy, nửa chữ cũng là thầy", image: "👨‍🏫📖", literal: "Dù dạy một chữ hay chỉ nửa chữ thì người đó vẫn là thầy của mình.", figurative: "Phải luôn tôn trọng và biết ơn những người đã dạy dỗ mình dù ít hay nhiều.", explain: "Dạy bé thái độ lễ phép với thầy cô giáo." },
+            { idiom: "Tiên học lễ, hậu học văn", image: "🙇‍♂️✍️", literal: "Trước hết phải học lễ phép, đạo đức; sau đó mới học kiến thức văn hóa.", figurative: "Việc rèn luyện tính cách là quan trọng nhất trước khi trở thành người tài giỏi.", explain: "Nhắc bé luôn chào hỏi người lớn trước khi bắt đầu học tập." },
+            { idiom: "Tấc đất tấc vàng", image: "🌱💰", literal: "Một mảnh đất nhỏ cũng quý giá như một khối vàng lớn.", figurative: "Đất đai và thiên nhiên là tài sản vô giá mà chúng ta cần trân trọng.", explain: "Dạy bé yêu thiên nhiên và không lãng phí tài nguyên môi trường." },
+            { idiom: "Bầu ơi thương lấy bí cùng", image: "🥒🤝", literal: "Bầu và bí tuy khác loại nhưng thường được trồng chung trên một giàn.", figurative: "Những người cùng một đất nước phải biết yêu thương, đoàn kết với nhau.", explain: "Dạy bé tình yêu đồng bào và sự đoàn kết trong tập thể lớp." },
+            { idiom: "Đi một ngày đàng, học một sàng khôn", image: "👟🌎", literal: "Đi ra ngoài một ngày, chúng ta sẽ học thêm được rất nhiều kiến thức mới.", figurative: "Càng đi nhiều, trải nghiệm nhiều, con người càng trở nên hiểu biết và thông minh.", explain: "Khuyến khích bé quan sát thế giới xung quanh khi đi chơi." },
+            { idiom: "Cái nết đánh chết cái đẹp", image: "👩‍🎨❤️", literal: "Tính cách tốt đẹp quan trọng hơn vẻ bề ngoài xinh đẹp.", figurative: "Đạo đức và tâm hồn là thước đo thực sự giá trị của một con người.", explain: "Dạy bé tập trung rèn luyện đức tính tốt thay vì quá chú trọng quần áo đẹp." },
+            { idiom: "Nước chảy đá mòn", image: "💧🪨", literal: "Dòng nước mềm mại chảy liên tục nhiều năm có thể làm mòn cả tảng đá cứng.", figurative: "Sự kiên trì bền bỉ có thể vượt qua mọi trở ngại khó khăn nhất.", explain: "Khuyên bé cứ chăm chỉ luyện viết, chữ sẽ ngày càng đẹp." },
+            { idiom: "Công cha như núi Thái Sơn", image: "⛰️❤️", literal: "Công lao của người cha cao lớn và vững chãi như ngọn núi hùng vĩ.", figurative: "Sự hy sinh và bảo vệ của cha dành cho con cái là vô cùng to lớn.", explain: "Giúp bé thêm yêu thương và kính trọng ba của mình." },
+            { idiom: "Nghĩa mẹ như nước trong nguồn chảy ra", image: "💧🤱", literal: "Tình yêu của mẹ dạt dào và vô tận như dòng nước chảy mãi không hết.", figurative: "Tình cảm mẹ dành cho con là bao la, ngọt ngào và không bao giờ cạn.", explain: "Giúp bé cảm nhận sự chăm sóc ấm áp của mẹ hằng ngày." },
+            { idiom: "Anh em như thể tay chân", image: "👐👦", literal: "Anh em trong nhà gắn bó mật thiết như tay và chân trên cùng một cơ thể.", figurative: "Anh em phải đoàn kết, không thể tách rời và phải bảo vệ nhau.", explain: "Dạy bé không tranh giành đồ chơi với anh chị em." },
+            { idiom: "Thất bại là mẹ thành công", image: "📉🏆", literal: "Mỗi lần làm sai hoặc thất bại sẽ cho ta một bài học để làm đúng vào lần sau.", figurative: "Đừng nản lòng khi thua cuộc, đó là cơ hội để học hỏi và thành công hơn.", explain: "An ủi bé khi bé làm bài kiểm tra chưa tốt hoặc thua một trò chơi." },
+            { idiom: "Gần bùn mà chẳng hôi tanh mùi bùn", image: "🌸🪷", literal: "Hoa sen mọc lên từ bùn lầy nhưng vẫn tỏa hương thơm ngát và tinh khiết.", figurative: "Giữ vững phẩm chất tốt đẹp dù sống trong môi trường chưa tốt.", explain: "Dạy bé luôn giữ sự trung thực dù xung quanh có bạn làm điều xấu." },
+            { idiom: "Một cây làm chẳng nên non", image: "🌳🏔️", literal: "Một cái cây đơn lẻ không thể tạo thành rừng núi rộng lớn.", figurative: "Một người không thể làm nên việc lớn nếu không có sự hợp tác của tập thể.", explain: "Dạy bé kỹ năng làm việc nhóm với các bạn." },
+            { idiom: "Đói cho sạch, rách cho thơm", image: "🍲🧼", literal: "Dù đói cũng phải ăn uống sạch sẽ, dù quần áo rách cũng phải giữ thơm tho.", figurative: "Dù khó khăn thiếu thốn cũng phải giữ gìn nhân cách và lòng tự trọng.", explain: "Dạy bé luôn trung thực, không lấy đồ của người khác dù mình rất thích." },
+            { idiom: "Lời nói chẳng mất tiền mua", image: "💬💖", literal: "Lời nói lịch sự không tốn tiền, nên hãy chọn lời hay ý đẹp để nói với nhau.", figurative: "Cần dùng lời nói nhẹ nhàng để giữ gìn mối quan hệ tốt đẹp giữa người với người.", explain: "Dạy bé nói lời cảm ơn và xin lỗi đúng lúc." },
+            { idiom: "Cây ngay không sợ chết đứng", image: "🌳🛡️", literal: "Cây mọc thẳng thì không sợ gió bão làm đổ.", figurative: "Người sống ngay thẳng, trung thực thì không sợ bị ai nói xấu hay hãm hại.", explain: "Dạy bé lòng dũng cảm khi nhận lỗi." },
+            { idiom: "Nhập gia tùy tục", image: "🏠🤝", literal: "Khi vào nhà người khác, hãy tuân theo quy định và thói quen của nhà đó.", figurative: "Cần biết thích nghi và tôn trọng văn hóa, quy định của nơi mình mới đến.", explain: "Dạy bé biết chào hỏi và tuân thủ quy định khi đến nhà bạn chơi." },
+            { idiom: "Cá không ăn muối cá ươn", image: "🐟🧂", literal: "Cá không được ướp muối sẽ nhanh bị hỏng và có mùi hôi.", figurative: "Con cái không nghe lời dạy bảo của cha mẹ sẽ dễ trở thành người không ngoan.", explain: "Nhắc bé luôn lắng nghe những lời khuyên bổ ích từ người lớn." },
+            { idiom: "Thương cho roi cho vọt", image: "🌿🤕", literal: "Dùng roi vọt để dạy dỗ nghiêm khắc khi con làm sai.", figurative: "Yêu thương thực sự là phải nghiêm khắc rèn luyện để con cái nên người.", explain: "Giúp bé hiểu rằng sự nghiêm khắc của cha mẹ là vì muốn bé tốt hơn." },
+            { idiom: "Muốn biết phải hỏi, muốn giỏi phải học", image: "❓🌟", literal: "Muốn hiểu vấn đề thì phải đặt câu hỏi, muốn tài giỏi thì phải không ngừng học tập.", figurative: "Sự chủ động tìm tòi là con đường ngắn nhất để đạt được kiến thức.", explain: "Khuyến khích bé đặt nhiều câu hỏi 'Tại sao' với cha mẹ." },
+            { idiom: "Kính trên nhường dưới", image: "👴👦", literal: "Tôn trọng người lớn tuổi và nhường nhịn các em nhỏ tuổi hơn.", figurative: "Lối sống chuẩn mực và lịch sự trong giao tiếp giữa các thế hệ.", explain: "Dạy bé mời người lớn ăn cơm trước và nhường đồ chơi cho em." },
+            { idiom: "Chớ thấy sóng cả mà ngã tay chèo", image: "🌊🛶", literal: "Đừng vì thấy sóng lớn mà buông mái chèo bỏ cuộc.", figurative: "Không được nản lòng trước những khó khăn to lớn trong cuộc sống.", explain: "Cổ vũ bé khi bé gặp khó khăn trong một môn năng khiếu nào đó." },
+            { idiom: "Cây có cội, nước có nguồn", image: "🌳💧", literal: "Cây phải có gốc rễ, dòng nước phải có nơi bắt nguồn.", figurative: "Mọi thứ đều có nguyên nhân và con người ai cũng có tổ tiên, gia đình.", explain: "Dạy bé lòng hiếu thảo và trân trọng nguồn gốc của mình." },
+            { idiom: "Thuận vợ thuận chồng tát biển Đông cũng cạn", image: "👩‍❤️‍👨🌊", literal: "Hai vợ chồng đồng lòng thì việc tát cạn cả biển lớn cũng làm được.", figurative: "Sự đoàn kết, đồng lòng trong gia đình sẽ tạo ra sức mạnh phi thường vượt qua mọi thử thách.", explain: "Giúp bé hiểu gia đình luôn cần yêu thương và nhường nhịn nhau." },
+            { idiom: "Có chí thì nên", image: "🧗‍♂️🎯", literal: "Có ý chí kiên định thì làm việc gì cũng sẽ đạt kết quả tốt.", figurative: "Thành công đến từ sự nỗ lực không ngừng nghỉ.", explain: "Khuyên bé hãy cố gắng hết sức khi học vẽ hay chơi thể thao." },
+            { idiom: "Tốt gỗ hơn tốt nước sơn", image: "🪵🎨", literal: "Đồ vật làm bằng gỗ tốt bên trong quan trọng hơn lớp sơn đẹp bên ngoài.", figurative: "Phẩm chất, đạo đức bên trong con người quan trọng hơn vẻ bề ngoài.", explain: "Dạy bé sống ngoan ngoãn, tốt bụng quan trọng hơn việc mặc đồ đẹp." },
+            { idiom: "Ếch ngồi đáy giếng", image: "🐸🕳️", literal: "Con ếch sống dưới giếng tưởng bầu trời chỉ to bằng cái vung.", figurative: "Chỉ người hiểu biết nông cạn nhưng lại hay kiêu ngạo.", explain: "Khuyên bé luôn phải khiêm tốn và chịu khó học hỏi từ mọi người." },
+            { idiom: "Ăn vóc học hay", image: "🍚📚", literal: "Ăn uống đầy đủ để có vóc dáng khỏe mạnh, học tập chăm chỉ để có kiến thức hay.", figurative: "Cần phải chăm sóc cả thể chất lẫn trí tuệ để phát triển toàn diện.", explain: "Nhắc bé ăn ngoan, không biếng ăn để có sức học bài." },
+            { idiom: "Ở hiền gặp lành", image: "😇🍀", literal: "Sống hiền lành, nhân hậu thì sẽ gặp được những điều tốt đẹp, may mắn.", figurative: "Luật nhân quả: Làm việc tốt sẽ nhận lại kết quả tốt.", explain: "Khuyên bé luôn giúp đỡ mọi người xung quanh." },
+            { idiom: "Đi hỏi già, về nhà hỏi trẻ", image: "👴👶", literal: "Đi đường muốn biết lối hãy hỏi người già, về nhà muốn biết chuyện hãy hỏi trẻ nhỏ.", figurative: "Người già có nhiều kinh nghiệm, trẻ con thì thật thà, không biết nói dối.", explain: "Dạy bé tính trung thực, không được nói dối ba mẹ." },
+            { idiom: "Lửa thử vàng, gian nan thử sức", image: "🔥🥇", literal: "Dùng lửa để kiểm tra vàng thật giả, dùng khó khăn để kiểm tra sức mạnh con người.", figurative: "Thử thách là cơ hội để chứng minh tài năng và ý chí.", explain: "Nhắc bé đừng sợ những bài toán khó." },
+            { idiom: "Môi hở răng lạnh", image: "👄🥶", literal: "Nếu môi không che kín, răng sẽ bị gió lùa vào làm lạnh.", figurative: "Những người thân thiết, ruột thịt phải biết che chở, bảo vệ lẫn nhau.", explain: "Khuyên bé và anh chị em trong nhà phải bênh vực và bảo vệ nhau." },
+            { idiom: "Thương người như thể thương thân", image: "🫂❤️", literal: "Yêu thương người khác giống như yêu thương chính bản thân mình.", figurative: "Lòng nhân ái, sự đồng cảm và sẵn sàng chia sẻ khó khăn với đồng loại.", explain: "Dạy bé biết quyên góp áo ấm, đồ chơi cho các bạn nhỏ khó khăn." },
+            { idiom: "Tay làm hàm nhai", image: "🤲👄", literal: "Có làm việc (tay làm) thì mới có thức ăn để ăn (hàm nhai).", figurative: "Phải chăm chỉ lao động mới có thành quả để tận hưởng.", explain: "Khuyên bé tự giác dọn dẹp đồ chơi của mình sau khi chơi xong." },
+            { idiom: "Tre già măng mọc", image: "🎋🌱", literal: "Cây tre già đi sẽ có những búp măng non mọc lên thay thế.", figurative: "Thế hệ trước lớn tuổi đi qua sẽ có thế hệ trẻ kế thừa và phát triển.", explain: "Bé chính là mầm non tương lai của gia đình và đất nước." },
+            { idiom: "Học thầy không tày học bạn", image: "👨‍🏫🤝", literal: "Học từ thầy cô là chưa đủ, học hỏi thêm từ bạn bè cũng rất quan trọng (không tày = không bằng).", figurative: "Đề cao sự giao lưu, chia sẻ và học hỏi kiến thức từ những người bạn xung quanh.", explain: "Khuyên bé hay thảo luận bài tập cùng các bạn trong lớp." },
+            { idiom: "Giấy rách phải giữ lấy lề", image: "📄📏", literal: "Quyển vở dù có bị rách thì vẫn phải giữ lại phần lề cho ngay ngắn.", figurative: "Dù trong hoàn cảnh khó khăn, nghèo khổ cũng phải giữ gìn nhân cách và lòng tự trọng.", explain: "Dạy bé luôn giữ sự lễ phép dù vui hay buồn." },
+            { idiom: "Trăm hay không bằng tay quen", image: "💯🤲", literal: "Biết lý thuyết giỏi hàng trăm lần cũng không bằng một người làm thực hành quen tay.", figurative: "Kinh nghiệm thực tế và sự rèn luyện thường xuyên quan trọng hơn chỉ học thuộc lòng.", explain: "Khuyên bé muốn chữ đẹp thì phải chịu khó luyện viết mỗi ngày." },
+            { idiom: "Máu chảy ruột mềm", image: "🩸❤️", literal: "Khi người thân bị thương chảy máu, ruột gan mình cũng thấy đau xót.", figurative: "Tình cảm ruột thịt gắn bó thiêng liêng, biết xót thương khi người thân gặp nạn.", explain: "Dạy bé tình yêu thương sâu sắc với những người trong gia đình." },
+            { idiom: "Khôn ngoan đối đáp người ngoài", image: "🗣️🏡", literal: "Sự khôn ngoan hãy dùng để giao tiếp với người ngoài, anh em một nhà thì không nên cãi vã.", figurative: "Người trong một gia đình phải hòa thuận, nhường nhịn, không nên hơn thua nhau.", explain: "Khuyên bé không được cãi nhau với anh chị em trong nhà." },
+            { idiom: "Lời chào cao hơn mâm cỗ", image: "👋🍲", literal: "Một lời chào hỏi lễ phép có giá trị quý hơn cả một mâm đồ ăn ngon.", figurative: "Sự tôn trọng, lễ nghĩa và thái độ ứng xử quan trọng hơn vật chất.", explain: "Dạy bé gặp người lớn phải khoanh tay cúi chào lễ phép." },
+            { idiom: "Tốt danh hơn lành áo", image: "🏆👕", literal: "Có danh tiếng tốt đẹp quan trọng hơn việc mặc những bộ quần áo lành lặn, đắt tiền.", figurative: "Danh dự và nhân phẩm của một con người là thứ quý giá nhất cần giữ gìn.", explain: "Khuyên bé giữ gìn lời hứa để luôn là em bé ngoan." },
+            { idiom: "Gieo gió gặt bão", image: "🌪️⛈️", literal: "Gieo cơn gió nhỏ sẽ gặt lại cơn bão lớn.", figurative: "Làm việc xấu thì sẽ nhận lại hậu quả vô cùng nặng nề.", explain: "Nhắc bé tuyệt đối không được trêu chọc hay làm tổn thương bạn bè." }
+        ];
+
+        // ================= DỮ LIỆU GAME (Dùng cú pháp [từ] để đục lỗ) =================
+        const gameData = [
+            { text: "Ăn [quả] nhớ kẻ trồng [cây]", emoji: "🌳🍎" },
+            { text: "Lá [lành] đùm lá [rách]", emoji: "🍃🤝" },
+            { text: "Có công mài [sắt], có ngày nên [kim]", emoji: "🪡💪" },
+            { text: "Uống [nước] nhớ [nguồn]", emoji: "🥛💧" },
+            { text: "Học đi [đôi] với [hành]", emoji: "📚🛠️" },
+            { text: "Kiến tha [lâu] đầy [tổ]", emoji: "🐜🏠" },
+            { text: "Chị [ngã] em [nâng]", emoji: "👭🤝" },
+            { text: "Một [chữ] cũng là thầy, nửa [chữ] cũng là thầy", emoji: "👨‍🏫📖" },
+            { text: "Tiên học [lễ], hậu học [văn]", emoji: "🙇‍♂️✍️" },
+            { text: "Tấc [đất] tấc [vàng]", emoji: "🌱💰" },
+            { text: "Bầu ơi thương lấy [bí] cùng", emoji: "🥒🤝" },
+            { text: "Đi một ngày [đàng], học một sàng [khôn]", emoji: "👟🌎" },
+            { text: "Cái [nết] đánh chết cái [đẹp]", emoji: "👩‍🎨❤️" },
+            { text: "Nước [chảy] đá [mòn]", emoji: "💧🪨" },
+            { text: "Công [cha] như núi Thái [Sơn]", emoji: "⛰️❤️" },
+            { text: "Nghĩa [mẹ] như nước trong [nguồn] chảy ra", emoji: "💧🤱" },
+            { text: "Anh [em] như thể tay [chân]", emoji: "👐👦" },
+            { text: "Thất [bại] là mẹ thành [công]", emoji: "📉🏆" },
+            { text: "Gần [bùn] mà chẳng hôi tanh mùi [bùn]", emoji: "🌸🪷" },
+            { text: "Một [cây] làm chẳng nên [non]", emoji: "🌳🏔️" },
+            { text: "Đói cho [sạch], rách cho [thơm]", emoji: "🍲🧼" },
+            { text: "Lời [nói] chẳng mất tiền [mua]", emoji: "💬💖" },
+            { text: "Cây [ngay] không sợ chết [đứng]", emoji: "🌳🛡️" },
+            { text: "Nhập [gia] tùy [tục]", emoji: "🏠🤝" },
+            { text: "Cá không ăn [muối] cá [ươn]", emoji: "🐟🧂" },
+            { text: "Thương cho [roi] cho [vọt]", emoji: "🌿🤕" },
+            { text: "Muốn biết phải [hỏi], muốn giỏi phải [học]", emoji: "❓🌟" },
+            { text: "Kính [trên] nhường [dưới]", emoji: "👴👦" },
+            { text: "Chớ thấy sóng [cả] mà ngã tay [chèo]", emoji: "🌊🛶" },
+            { text: "Cây có [cội], nước có [nguồn]", emoji: "🌳💧" },
+            { text: "Thuận [vợ] thuận [chồng] tát biển Đông cũng cạn", emoji: "👩‍❤️‍👨🌊" },
+            { text: "Có [chí] thì [nên]", emoji: "🧗‍♂️🎯" },
+            { text: "Tốt [gỗ] hơn tốt nước [sơn]", emoji: "🪵🎨" },
+            { text: "Ếch ngồi đáy [giếng]", emoji: "🐸🕳️" },
+            { text: "Ăn [vóc] học [hay]", emoji: "🍚📚" },
+            { text: "Ở [hiền] gặp [lành]", emoji: "😇🍀" },
+            { text: "Đi hỏi [già], về nhà hỏi [trẻ]", emoji: "👴👶" },
+            { text: "Lửa thử [vàng], gian nan thử [sức]", emoji: "🔥🥇" },
+            { text: "Môi [hở] răng [lạnh]", emoji: "👄🥶" },
+            { text: "Thương [người] như thể thương [thân]", emoji: "🫂❤️" },
+            { text: "Tay [làm] hàm [nhai]", emoji: "🤲👄" },
+            { text: "Tre [già] măng [mọc]", emoji: "🎋🌱" },
+            { text: "Học [thầy] không tày học [bạn]", emoji: "👨‍🏫🤝" },
+            { text: "Giấy [rách] phải giữ lấy [lề]", emoji: "📄📏" },
+            { text: "Trăm [hay] không bằng tay [quen]", emoji: "💯🤲" },
+            { text: "Máu [chảy] ruột [mềm]", emoji: "🩸❤️" },
+            { text: "Khôn [ngoan] đối đáp người [ngoài]", emoji: "🗣️🏡" },
+            { text: "Lời [chào] cao hơn mâm [cỗ]", emoji: "👋🍲" },
+            { text: "Tốt [danh] hơn lành [áo]", emoji: "🏆👕" },
+            { text: "Gieo [gió] gặt [bão]", emoji: "🌪️⛈️" }
+        ];
+
+        const flipSound = new Audio('https://actions.google.com/sounds/v1/cartoon/pop.ogg');
+        const correctSound = new Audio('https://s3.amazonaws.com/freecodecamp/simonSound1.mp3'); 
+        const wrongSound = new Audio('https://s3.amazonaws.com/freecodecamp/simonSound4.mp3'); 
+
+        // ================= LOGIC CHUYỂN MÀN HÌNH =================
+        function hideAllScreens() { document.querySelectorAll('.view-screen').forEach(s => s.classList.remove('active')); }
+        function goHome() { hideAllScreens(); document.getElementById('home-screen').classList.add('active'); document.body.style.background = ''; document.body.classList.add('bg-image'); }
+        function startLearn() { hideAllScreens(); document.getElementById('learn-screen').classList.add('active'); document.body.style.background = ''; document.body.classList.add('bg-image'); loadCard(0); }
+        function startGame() { hideAllScreens(); document.getElementById('game-screen').classList.add('active'); document.body.classList.remove('bg-image'); loadQuestion(); }
+
+        // ================= LOGIC HỌC THẺ =================
+        let currentIndex = 0;
+        const cardContainer = document.getElementById('flashcard');
+        function flipCard() { flipSound.currentTime = 0; flipSound.play(); cardContainer.classList.toggle('is-flipped'); }
+        
+        function loadCard(index) {
+            currentIndex = index;
+            cardContainer.classList.remove('is-flipped');
+            
+            setTimeout(() => {
+                const data = idiomsData[index];
+                document.getElementById('frontText').innerText = data.idiom;
+                document.getElementById('backImage').innerText = data.image;
+                document.getElementById('cardCounter').innerText = `Thẻ: ${index + 1} / ${idiomsData.length}`;
+                
+                // Đổi Label theo trang bìa hoặc trang học
+                if(index === 0) {
+                    document.getElementById('label1').innerText = "📍 Lời chào: ";
+                    document.getElementById('label2').innerText = "✨ Khẩu hiệu: ";
+                    document.getElementById('label3').innerText = "💡 Hướng dẫn: ";
+                } else {
+                    document.getElementById('label1').innerText = "📍 Nghĩa đen: ";
+                    document.getElementById('label2').innerText = "✨ Nghĩa bóng: ";
+                    document.getElementById('label3').innerText = "💡 Lời khuyên: ";
+                }
+                
+                // Cập nhật phần giải thích ĐÚNG THEO DỮ LIỆU
+                document.getElementById('literalText').innerText = data.literal;
+                document.getElementById('figurativeText').innerText = data.figurative;
+                document.getElementById('explainText').innerText = data.explain;
+            }, 400); 
+        }
+
+        function nextCard() { loadCard((currentIndex + 1) >= idiomsData.length ? 0 : currentIndex + 1); }
+        function prevCard() { loadCard((currentIndex - 1) < 0 ? idiomsData.length - 1 : currentIndex - 1); }
+
+        // ================= LOGIC CHƠI GAME TỐI ƯU =================
+        const backgroundColors = [
+            'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)', 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
+            'linear-gradient(135deg, #fccb90 0%, #d57eeb 100%)', 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)',
+            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+        ];
+
+        let score = 0;
+        let currentGameIndex = 0;
+        let wrongAttempts = 0;
+
+        function changeBackground() { document.body.style.background = backgroundColors[Math.floor(Math.random() * backgroundColors.length)]; }
+
+        function loadQuestion() {
+            changeBackground();
+            wrongAttempts = 0;
+            document.getElementById('gameCounter').innerText = `Câu: ${currentGameIndex + 1} / ${gameData.length}`;
+
+            let currentItem = gameData[currentGameIndex];
+            document.getElementById('emojiDisplay').innerText = currentItem.emoji;
+
+            // Xử lý đục lỗ câu bằng cú pháp [từ]
+            let htmlText = currentItem.text.replace(/\[(.*?)\]/g, (match, word) => {
+                let width = (word.length * 25 + 30) + 'px'; 
+                return `<input type="text" class="inline-input" data-answer="${word}" style="width: ${width};" autocomplete="off" maxlength="${word.length + 2}">`;
+            });
+
+            document.getElementById('questionBox').innerHTML = htmlText;
+            
+            document.getElementById('messageBox').innerHTML = '';
+            document.getElementById('messageBox').className = 'message';
+            document.getElementById('checkBtn').style.display = 'inline-block';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            // Sự kiện gõ Enter nhảy ô
+            let inputs = document.querySelectorAll('.inline-input');
+            if(inputs.length > 0) inputs[0].focus(); 
+
+            inputs.forEach((input, index) => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        if (index < inputs.length - 1) inputs[index + 1].focus(); 
+                        else checkAnswer(); 
+                    }
+                });
+                input.addEventListener('input', function() {
+                    this.classList.remove('error');
+                });
+            });
+        }
+
+        function checkAnswer() {
+            let inputs = document.querySelectorAll('.inline-input');
+            let isAllCorrect = true;
+            let hasEmpty = false;
+
+            inputs.forEach(input => {
+                let userAnswer = input.value.trim().toLowerCase();
+                let correctAnswer = input.getAttribute('data-answer').toLowerCase();
+
+                if (userAnswer === '') {
+                    hasEmpty = true;
+                    input.classList.add('error');
+                } else if (userAnswer !== correctAnswer) {
+                    isAllCorrect = false;
+                    input.classList.add('error');
+                    input.classList.remove('correct');
+                } else {
+                    input.classList.add('correct');
+                    input.classList.remove('error');
+                }
+            });
+
+            const msgBox = document.getElementById('messageBox');
+
+            if (hasEmpty) {
+                msgBox.innerText = "⚠️ Bé điền thiếu chữ rồi kìa!";
+                msgBox.className = 'message msg-error';
+                return;
+            }
+
+            wrongAttempts++;
+
+            if (isAllCorrect) {
+                score += 10;
+                document.getElementById('scoreDisplay').innerText = score;
+                msgBox.innerText = "🎉 Tuyệt vời! Bé trả lời đúng hết rồi!";
+                msgBox.className = 'message msg-success';
+                
+                correctSound.currentTime = 0; correctSound.play();
+                createConfetti(); 
+
+                document.getElementById('checkBtn').style.display = 'none';
+                document.getElementById('nextBtn').style.display = 'inline-block';
+                document.getElementById('nextBtn').focus();
+            } else {
+                if (wrongAttempts >= 6) {
+                    msgBox.innerText = "👉 Cố gắng lần sau nhé! Đây là đáp án đúng:";
+                    msgBox.className = 'message msg-info';
+                    
+                    inputs.forEach(input => {
+                        input.value = input.getAttribute('data-answer');
+                        input.classList.remove('error');
+                        input.classList.add('revealed'); 
+                    });
+
+                    document.getElementById('checkBtn').style.display = 'none';
+                    document.getElementById('nextBtn').style.display = 'inline-block';
+                    document.getElementById('nextBtn').focus();
+                } else {
+                    let remaining = 6 - wrongAttempts;
+                    msgBox.innerText = `😢 Chưa chính xác. Bé thử lại nhé! (Còn ${remaining} lần)`;
+                    msgBox.className = 'message msg-error';
+                    wrongSound.currentTime = 0; wrongSound.play();
+                }
+            }
+        }
+
+        function nextQuestion() {
+            currentGameIndex++;
+            if (currentGameIndex >= gameData.length) currentGameIndex = 0; 
+            loadQuestion();
+        }
+
+        function createConfetti() {
+            const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#ff6348'];
+            for (let i = 0; i < 30; i++) {
+                let confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                if(Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                document.body.appendChild(confetti);
+                setTimeout(() => { confetti.remove(); }, 1500);
+            }
+        }
+    </script>
+</body>
+</html>
